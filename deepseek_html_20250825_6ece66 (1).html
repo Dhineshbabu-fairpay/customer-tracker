@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Communication Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 28px;
+        }
+        
+        .login-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin: 50px auto;
+            max-width: 500px;
+            text-align: center;
+        }
+        
+        .login-panel h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .user-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .user-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .user-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .user-card.admin {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+        }
+        
+        .user-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        .auth-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            max-width: 500px;
+        }
+        
+        .auth-panel h2 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .auth-panel input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-secondary {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #bdc3c7;
+        }
+        
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .search-bar {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 300px;
+            font-size: 16px;
+        }
+        
+        .table-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+        
+        th {
+            background-color: #2c3e50;
+            color: white;
+            padding: 16px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+        }
+        
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+        
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            display: inline-block;
+            text-align: center;
+            min-width: 100px;
+            cursor: pointer;
+        }
+        
+        .status-open {
+            background-color: #ffeaa7;
+            color: #d35400;
+        }
+        
+        .status-ongoing {
+            background-color: #81ecec;
+            color: #00b894;
+        }
+        
+        .status-followup {
+            background-color: #74b9ff;
+            color: #0984e3;
+        }
+        
+        .status-closed {
+            background-color: #a29bfe;
+            color: #6c5ce7;
+        }
+        
+        .message-input {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .message-type-selector {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .message-type-btn {
+            padding: 8px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        
+        .message-type-btn.active {
+            border-width: 2px;
+        }
+        
+        .customer-message-btn.active {
+            border-color: #3498db;
+            color: #3498db;
+        }
+        
+        .fairpy-message-btn.active {
+            border-color: #2ecc71;
+            color: #2ecc71;
+        }
+        
+        .message-input textarea {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            resize: vertical;
+            min-height: 100px;
+            font-size: 16px;
+        }
+        
+        .message-input button {
+            align-self: flex-end;
+        }
+        
+        .customer-details {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .customer-details h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .history-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f1f1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            position: relative;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-date {
+            font-weight: 600;
+            color: #7f8c8d;
+            margin-right: 10px;
+        }
+        
+        .history-message {
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 5px;
+            position: relative;
+        }
+        
+        .customer-message {
+            background-color: #e3f2fd;
+            border-left: 4px solid #3498db;
+        }
+        
+        .fairpy-message {
+            background-color: #e8f5e9;
+            border-left: 4px solid #2ecc71;
+        }
+        
+        .message-sender {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .customer-sender {
+            color: #3498db;
+        }
+        
+        .fairpy-sender {
+            color: #2ecc71;
+        }
+        
+        .day-column {
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .day-column.active {
+            background-color: #e3f2fd;
+        }
+        
+        .day-column.has-note::after {
+            content: "•";
+            color: #e74c3c;
+            font-size: 24px;
+            position: relative;
+            top: -10px;
+            left: 5px;
+        }
+        
+        .instructions {
+            background-color: #e1f5fe;
+            border-left: 4px solid #0288d1;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .instructions h3 {
+            color: #0288d1;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .data-warning {
+            background-color: #ffecb3;
+            border-left: 4px solid #ffa000;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .data-warning h3 {
+            color: #ffa000;
+            margin-bottom: 10px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-connected {
+            background-color: #2ecc71;
+        }
+        
+        .status-disconnected {
+            background-color: #e74c3c;
+        }
+        
+        .database-response {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .response-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .user-management {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .user-management h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .user-list {
+            margin: 15px 0;
+        }
+        
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .user-item:last-child {
+            border-bottom: none;
+        }
+        
+        .user-info {
+            flex: 1;
+        }
+        
+        .user-edit-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .user-edit-form input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .password-form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            max-width: 500px;
+        }
+        
+        .password-form h2 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .password-form input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .delete-message-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(231, 76, 60, 0.2);
+            color: #c0392b;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+        }
+        
+        .history-item:hover .delete-message-btn {
+            display: block;
+        }
+        
+        .short-message {
+            display: inline;
+        }
+        
+        .view-more-link {
+            font-size: 12px;
+            color: #3498db;
+            text-decoration: none;
+            margin-left: 5px;
+            display: none;
+        }
+        
+        tr:hover .view-more-link {
+            display: inline;
+        }
+        
+        .view-more-link:hover {
+            text-decoration: underline;
+        }
+        
+        .message-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .search-bar {
+                width: 100%;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .user-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-edit-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="loginScreen">
+            <header>
+                <h1><i class="fas fa-comments"></i> Customer Communication Tracker</h1>
+            </header>
+            
+            <div class="login-panel">
+                <h2>Login to Your Account</h2>
+                <p>Select your user account to continue</p>
+                
+                <div class="user-cards">
+                    <div class="user-card" data-user="user1">
+                        <div class="user-icon"><i class="fas fa-user"></i></div>
+                        <h3>User 1</h3>
+                    </div>
+                    
+                    <div class="user-card" data-user="user2">
+                        <div class="user-icon"><i class="fas fa-user"></i></div>
+                        <h3>User 2</h3>
+                    </div>
+                    
+                    <div class="user-card" data-user="user3">
+                        <div class="user-icon"><i class="fas fa-user"></i></div>
+                        <h3>User 3</h3>
+                    </div>
+                    
+                    <div class="user-card admin" data-user="admin">
+                        <div class="user-icon"><i class="fas fa-user-shield"></i></div>
+                        <h3>Admin</h3>
+                    </div>
+                </div>
+                
+                <div class="password-form" id="passwordForm" style="display: none;">
+                    <h2>Enter Password</h2>
+                    <input type="password" id="passwordInput" placeholder="Password">
+                    <button class="btn-primary" id="loginBtn">Login</button>
+                    <button class="btn-secondary" id="backToUserSelectBtn">Back</button>
+                </div>
+                
+                <div class="auth-panel">
+                    <h2>Database Configuration</h2>
+                    <p>Connect to JSONBin.io for cloud storage (optional)</p>
+                    <input type="text" id="apiKeyInput" placeholder="JSONBin.io API Key">
+                    <input type="text" id="binIdInput" placeholder="JSONBin.io Bin ID">
+                    <button class="btn-primary" id="setupCloudBtn">Setup Cloud Storage</button>
+                    
+                    <div id="connectionStatus" style="margin-top: 15px;">
+                        <p><span class="status-indicator status-disconnected"></span> Cloud storage not configured</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="appContent" class="hidden">
+            <header>
+                <h1><i class="fas fa-comments"></i> Customer Communication Tracker</h1>
+                <div id="userInfo">
+                    <span>Welcome, </span><span id="usernameDisplay"></span>
+                    <span> | </span>
+                    <span id="userRoleDisplay"></span>
+                    <button class="btn-secondary admin-only" id="userManagementBtn" style="display: none;"><i class="fas fa-users-cog"></i> Manage Users</button>
+                    <button class="btn-secondary" id="logoutBtn">Logout</button>
+                </div>
+            </header>
+            
+            <div class="data-warning">
+                <h3><i class="fas fa-exclamation-triangle"></i> Important Notice</h3>
+                <p>All messages are automatically saved to cloud storage when configured.</p>
+            </div>
+            
+            <div class="instructions">
+                <h3>Communication Status Guidelines</h3>
+                <ul>
+                    <li><strong>Open</strong> → Customer called/messaged, no response yet</li>
+                    <li><strong>Ongoing</strong> → Active communication every 10–15 min</li>
+                    <li><strong>Followup</strong> → Customer informed we will follow up at a specific time</li>
+                    <li><strong>Closed</strong> → Communication complete for today, no pending follow-up</li>
+                </ul>
+                <p><strong>Click on status labels to change them</strong></p>
+            </div>
+            
+            <div class="controls">
+                <button class="btn-primary" id="addCustomerBtn"><i class="fas fa-plus"></i> Add Customer</button>
+                <button class="btn-secondary" id="exportBtn"><i class="fas fa-file-export"></i> Export to CSV</button>
+                <button class="btn-warning" id="importBtn"><i class="fas fa-file-import"></i> Import from Excel</button>
+                <input type="file" id="importFile" accept=".xlsx,.xls,.csv" style="display: none;">
+                <button class="btn-secondary" id="todayBtn"><i class="fas fa-calendar-day"></i> Jump to Today</button>
+                <button class="btn-success" id="saveDataBtn"><i class="fas fa-save"></i> Save to Cloud</button>
+                <button class="btn-secondary" id="loadDataBtn"><i class="fas fa-download"></i> Load from Cloud</button>
+                <input type="text" class="search-bar" placeholder="Search customers...">
+            </div>
+            
+            <div class="table-container">
+                <table id="customerTable">
+                    <thead>
+                        <tr>
+                            <th>Customer Name</th>
+                            <th>Status</th>
+                            <th>Summary of Latest Communication</th>
+                            <th>08/23</th>
+                            <th>08/24</th>
+                            <th>08/25</th>
+                            <th>08/26</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Customer data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="customer-details">
+                <h3>Communication History: <span id="selectedCustomer">Select a customer to view details</span></h3>
+                <div id="historyContainer">
+                    <p class="history-item">Select a customer to view their communication history</p>
+                </div>
+                
+                <div class="message-input">
+                    <div class="message-type-selector">
+                        <button class="message-type-btn customer-message-btn active" id="customerMessageBtn">
+                            <i class="fas fa-user"></i> Customer Said
+                        </button>
+                        <button class="message-type-btn fairpy-message-btn" id="fairpyMessageBtn">
+                            <i class="fas fa-building"></i> Fairpy Replied
+                        </button>
+                    </div>
+                    <textarea id="newMessage" placeholder="Add new communication note..."></textarea>
+                    <button class="btn-primary" id="saveMessageBtn">Save Message</button>
+                </div>
+            </div>
+            
+            <div class="user-management hidden" id="userManagementPanel">
+                <h3><i class="fas fa-users-cog"></i> User Management</h3>
+                <p>Edit usernames and passwords for system users</p>
+                
+                <div class="user-list" id="userList">
+                    <!-- User list will be populated by JavaScript -->
+                </div>
+                
+                <button class="btn-secondary" id="closeUserManagementBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Modal -->
+    <div class="message-modal" id="messageModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Full Message</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div id="modalMessageContent"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const loginScreen = document.getElementById('loginScreen');
+            const appContent = document.getElementById('appContent');
+            const userInfo = document.getElementById('userInfo');
+            const usernameDisplay = document.getElementById('usernameDisplay');
+            const userRoleDisplay = document.getElementById('userRoleDisplay');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const tableBody = document.querySelector('#customerTable tbody');
+            const historyContainer = document.getElementById('historyContainer');
+            const selectedCustomerSpan = document.getElementById('selectedCustomer');
+            const newMessageTextarea = document.getElementById('newMessage');
+            const saveMessageBtn = document.getElementById('saveMessageBtn');
+            const searchInput = document.querySelector('.search-bar');
+            const customerMessageBtn = document.getElementById('customerMessageBtn');
+            const fairpyMessageBtn = document.getElementById('fairpyMessageBtn');
+            const saveDataBtn = document.getElementById('saveDataBtn');
+            const loadDataBtn = document.getElementById('loadDataBtn');
+            const connectionStatus = document.getElementById('connectionStatus');
+            const apiKeyInput = document.getElementById('apiKeyInput');
+            const binIdInput = document.getElementById('binIdInput');
+            const setupCloudBtn = document.getElementById('setupCloudBtn');
+            const userCards = document.querySelectorAll('.user-card');
+            const passwordForm = document.getElementById('passwordForm');
+            const passwordInput = document.getElementById('passwordInput');
+            const loginBtn = document.getElementById('loginBtn');
+            const backToUserSelectBtn = document.getElementById('backToUserSelectBtn');
+            const userManagementBtn = document.getElementById('userManagementBtn');
+            const userManagementPanel = document.getElementById('userManagementPanel');
+            const userList = document.getElementById('userList');
+            const closeUserManagementBtn = document.getElementById('closeUserManagementBtn');
+            const addCustomerBtn = document.getElementById('addCustomerBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            const importBtn = document.getElementById('importBtn');
+            const importFile = document.getElementById('importFile');
+            const messageModal = document.getElementById('messageModal');
+            const modalMessageContent = document.getElementById('modalMessageContent');
+            const closeModal = document.getElementById('closeModal');
+            
+            let selectedCustomer = null;
+            let currentMessageType = "customer";
+            let currentUser = null;
+            let currentUserRole = null;
+            let currentUserId = null;
+            let apiKey = '';
+            let binId = '';
+            let isCloudConfigured = false;
+            let selectedUserForLogin = null;
+            
+            // User accounts with passwords
+            let users = {
+                user1: { 
+                    id: "user1",
+                    name: "User 1", 
+                    role: "User",
+                    username: "user1",
+                    password: "password1"
+                },
+                user2: { 
+                    id: "user2",
+                    name: "User 2", 
+                    role: "User",
+                    username: "user2",
+                    password: "password2"
+                },
+                user3: { 
+                    id: "user3",
+                    name: "User 3", 
+                    role: "User",
+                    username: "user3",
+                    password: "password3"
+                },
+                admin: { 
+                    id: "admin",
+                    name: "Admin", 
+                    role: "Administrator",
+                    username: "admin",
+                    password: "admin123"
+                }
+            };
+            
+            // Sample customer data
+            let customers = [];
+            
+            // Initialize with sample data if no data in localStorage
+            function initializeData() {
+                const savedData = localStorage.getItem('customerData');
+                if (savedData) {
+                    customers = JSON.parse(savedData);
+                } else {
+                    // Default sample data
+                    customers = [
+                        {
+                            id: 1,
+                            name: "Laya Grace Jayeri",
+                            status: "open",
+                            latestCommunication: "I just sent $4.41. I will be sending a payment of 100 every day starting tomorrow.",
+                            history: [
+                                { 
+                                    date: "2023-08-24 14:30", 
+                                    message: "I just sent $4.41. I will be sending a payment of 100 every day starting tomorrow. Please could you have patience with me. Thank you.",
+                                    type: "customer",
+                                    user: "System"
+                                }
+                            ],
+                            days: {
+                                "08/23": "",
+                                "08/24": "Sent partial payment, promised daily payments starting tomorrow",
+                                "08/25": "",
+                                "08/26": ""
+                            }
+                        },
+                        {
+                            id: 2,
+                            name: "Bethany Jones",
+                            status: "ongoing",
+                            latestCommunication: "Just checking if there's any update on the account",
+                            history: [
+                                { 
+                                    date: "2023-08-24 10:15", 
+                                    message: "Hello sir, just checking if there's any update on my account status.",
+                                    type: "customer",
+                                    user: "System"
+                                },
+                                { 
+                                    date: "2023-08-24 10:30", 
+                                    message: "It should be done. He is still working on it.",
+                                    type: "fairpy",
+                                    user: "System"
+                                }
+                            ],
+                            days: {
+                                "08/23": "Inquired about account status",
+                                "08/24": "Followed up on previous inquiry",
+                                "08/25": "",
+                                "08/26": ""
+                            }
+                        }
+                    ];
+                    saveDataToLocal();
+                }
+                
+                // Load user data if available
+                const savedUsers = localStorage.getItem('userData');
+                if (savedUsers) {
+                    users = JSON.parse(savedUsers);
+                } else {
+                    saveUsersToLocal();
+                }
+            }
+            
+            // Save data to localStorage
+            function saveDataToLocal() {
+                localStorage.setItem('customerData', JSON.stringify(customers));
+                
+                // If cloud is configured, also save to cloud
+                if (isCloudConfigured) {
+                    saveDataToBin();
+                }
+            }
+            
+            // Save user data to localStorage
+            function saveUsersToLocal() {
+                localStorage.setItem('userData', JSON.stringify(users));
+            }
+            
+            // Save data to JSONBin.io
+            async function saveDataToBin() {
+                if (!isCloudConfigured) {
+                    return false;
+                }
+                
+                try {
+                    const response = await fetch(`https://api.jsonbin.io/v3/b/${binId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Master-Key': apiKey
+                        },
+                        body: JSON.stringify(customers)
+                    });
+                    
+                    if (response.ok) {
+                        console.log('Data saved to cloud successfully');
+                        return true;
+                    } else {
+                        throw new Error('Failed to save data to cloud');
+                    }
+                } catch (error) {
+                    console.error('Error saving to cloud:', error);
+                    return false;
+                }
+            }
+            
+            // Load data from JSONBin.io
+            async function loadDataFromBin() {
+                if (!isCloudConfigured) {
+                    alert('Cloud storage is not configured');
+                    return false;
+                }
+                
+                try {
+                    const response = await fetch(`https://api.jsonbin.io/v3/b/${binId}`, {
+                        headers: {
+                            'X-Master-Key': apiKey
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        customers = data.record;
+                        saveDataToLocal();
+                        renderCustomers();
+                        
+                        alert('Data loaded successfully from cloud storage!');
+                        return true;
+                    } else {
+                        throw new Error('Failed to load data from cloud');
+                    }
+                } catch (error) {
+                    alert('Error loading from cloud: ' + error.message);
+                    return false;
+                }
+            }
+            
+            // User login functionality
+            userCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const userType = this.getAttribute('data-user');
+                    selectedUserForLogin = userType;
+                    
+                    // Show password form
+                    document.querySelector('.user-cards').style.display = 'none';
+                    passwordForm.style.display = 'block';
+                });
+            });
+            
+            // Back to user selection
+            backToUserSelectBtn.addEventListener('click', function() {
+                passwordForm.style.display = 'none';
+                document.querySelector('.user-cards').style.display = 'grid';
+                passwordInput.value = '';
+                selectedUserForLogin = null;
+            });
+            
+            // Login with password
+            loginBtn.addEventListener('click', function() {
+                if (!selectedUserForLogin) {
+                    alert('Please select a user first');
+                    return;
+                }
+                
+                const password = passwordInput.value;
+                const user = users[selectedUserForLogin];
+                
+                if (user && user.password === password) {
+                    currentUser = user.name;
+                    currentUserRole = user.role;
+                    currentUserId = user.id;
+                    
+                    usernameDisplay.textContent = currentUser;
+                    userRoleDisplay.textContent = currentUserRole;
+                    
+                    // Show/hide admin features based on role
+                    const adminOnlyElements = document.querySelectorAll('.admin-only');
+                    if (currentUserRole === "Administrator") {
+                        adminOnlyElements.forEach(el => el.style.display = 'inline-block');
+                    } else {
+                        adminOnlyElements.forEach(el => el.style.display = 'none');
+                    }
+                    
+                    loginScreen.classList.add('hidden');
+                    appContent.classList.remove('hidden');
+                    
+                    initializeData();
+                    renderCustomers();
+                } else {
+                    alert('Incorrect password. Please try again.');
+                    passwordInput.value = '';
+                }
+            });
+            
+            // Setup cloud storage
+            setupCloudBtn.addEventListener('click', function() {
+                apiKey = apiKeyInput.value.trim();
+                binId = binIdInput.value.trim();
+                
+                if (!apiKey || !binId) {
+                    alert('Please enter both API Key and Bin ID');
+                    return;
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('jsonbinApiKey', apiKey);
+                localStorage.setItem('jsonbinBinId', binId);
+                
+                // Update connection status
+                connectionStatus.innerHTML = `<p><span class="status-indicator status-connected"></span> Connected to cloud storage</p>`;
+                isCloudConfigured = true;
+                
+                alert('Cloud storage configured successfully!');
+            });
+            
+            // Logout functionality
+            logoutBtn.addEventListener('click', function() {
+                currentUser = null;
+                currentUserRole = null;
+                currentUserId = null;
+                loginScreen.classList.remove('hidden');
+                appContent.classList.add('hidden');
+                
+                // Reset login form
+                passwordForm.style.display = 'none';
+                document.querySelector('.user-cards').style.display = 'grid';
+                passwordInput.value = '';
+                selectedUserForLogin = null;
+            });
+            
+            // Set up message type toggle
+            customerMessageBtn.addEventListener('click', function() {
+                customerMessageBtn.classList.add('active');
+                fairpyMessageBtn.classList.remove('active');
+                currentMessageType = "customer";
+            });
+            
+            fairpyMessageBtn.addEventListener('click', function() {
+                fairpyMessageBtn.classList.add('active');
+                customerMessageBtn.classList.remove('active');
+                currentMessageType = "fairpy";
+            });
+            
+            // Save data to cloud
+            saveDataBtn.addEventListener('click', async function() {
+                const success = await saveDataToBin();
+                if (success) {
+                    alert('Data saved to cloud successfully!');
+                } else {
+                    alert('Failed to save data to cloud. Please check your configuration.');
+                }
+            });
+            
+            // Load data from cloud
+            loadDataBtn.addEventListener('click', async function() {
+                await loadDataFromBin();
+            });
+            
+            // User management
+            userManagementBtn.addEventListener('click', function() {
+                if (currentUserRole !== "Administrator") {
+                    alert('Only administrators can manage users.');
+                    return;
+                }
+                
+                renderUserList();
+                userManagementPanel.classList.remove('hidden');
+            });
+            
+            // Close user management
+            closeUserManagementBtn.addEventListener('click', function() {
+                userManagementPanel.classList.add('hidden');
+            });
+            
+            // Render user list for management
+            function renderUserList() {
+                userList.innerHTML = '';
+                
+                for (const [key, user] of Object.entries(users)) {
+                    const userItem = document.createElement('div');
+                    userItem.className = 'user-item';
+                    
+                    userItem.innerHTML = `
+                        <div class="user-info">
+                            <strong>${user.name}</strong> (${user.role})<br>
+                            <small>Username: ${user.username} | Password: ••••••••</small>
+                        </div>
+                        <button class="btn-secondary edit-user-btn" data-user="${key}">Edit</button>
+                    `;
+                    
+                    userList.appendChild(userItem);
+                }
+                
+                // Add event listeners to edit buttons
+                document.querySelectorAll('.edit-user-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const userId = this.getAttribute('data-user');
+                        editUser(userId);
+                    });
+                });
+            }
+            
+            // Edit user function
+            function editUser(userId) {
+                const user = users[userId];
+                
+                // Create edit form
+                const editForm = document.createElement('div');
+                editForm.className = 'user-edit-form';
+                editForm.innerHTML = `
+                    <input type="text" class="edit-username" value="${user.username}" placeholder="Username">
+                    <input type="password" class="edit-password" placeholder="New Password">
+                    <button class="btn-success save-user-btn">Save</button>
+                    <button class="btn-secondary cancel-edit-btn">Cancel</button>
+                `;
+                
+                // Find the user item and replace content with form
+                const userItem = document.querySelector(`.edit-user-btn[data-user="${userId}"]`).closest('.user-item');
+                const originalContent = userItem.innerHTML;
+                userItem.innerHTML = '';
+                userItem.appendChild(editForm);
+                
+                // Save user changes
+                const saveBtn = userItem.querySelector('.save-user-btn');
+                const cancelBtn = userItem.querySelector('.cancel-edit-btn');
+                
+                saveBtn.addEventListener('click', function() {
+                    const newUsername = userItem.querySelector('.edit-username').value.trim();
+                    const newPassword = userItem.querySelector('.edit-password').value.trim();
+                    
+                    if (!newUsername) {
+                        alert('Username cannot be empty');
+                        return;
+                    }
+                    
+                    user.username = newUsername;
+                    if (newPassword) {
+                        user.password = newPassword;
+                    }
+                    
+                    saveUsersToLocal();
+                    renderUserList();
+                });
+                
+                cancelBtn.addEventListener('click', function() {
+                    userItem.innerHTML = originalContent;
+                    
+                    // Re-add event listeners to edit buttons
+                    document.querySelectorAll('.edit-user-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const userId = this.getAttribute('data-user');
+                            editUser(userId);
+                        });
+                    });
+                });
+            }
+            
+            // Render customer table
+            function renderCustomers() {
+                tableBody.innerHTML = '';
+                
+                if (customers.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td colspan="8" style="text-align: center; padding: 30px;">No customers found. Add your first customer to get started.</td>`;
+                    tableBody.appendChild(row);
+                    return;
+                }
+                
+                customers.forEach(customer => {
+                    const row = document.createElement('tr');
+                    
+                    // Name column
+                    const nameCell = document.createElement('td');
+                    nameCell.textContent = customer.name;
+                    row.appendChild(nameCell);
+                    
+                    // Status column
+                    const statusCell = document.createElement('td');
+                    const statusSpan = document.createElement('span');
+                    statusSpan.className = `status status-${customer.status}`;
+                    statusSpan.textContent = customer.status.charAt(0).toUpperCase() + customer.status.slice(1);
+                    statusSpan.addEventListener('click', () => changeStatus(customer));
+                    statusCell.appendChild(statusSpan);
+                    row.appendChild(statusCell);
+                    
+                    // Latest communication column
+                    const commCell = document.createElement('td');
+                    const maxLength = 50; // Show only first 50 characters
+
+                    if (customer.latestCommunication.length > maxLength) {
+                        const shortText = customer.latestCommunication.substring(0, maxLength) + '...';
+                        commCell.innerHTML = `
+                            <span class="short-message">${shortText}</span>
+                            <a href="#" class="view-more-link" data-fulltext="${customer.latestCommunication}">View More</a>
+                        `;
+                    } else {
+                        commCell.textContent = customer.latestCommunication;
+                    }
+                    row.appendChild(commCell);
+                    
+                    // Day columns
+                    const days = ['08/23', '08/24', '08/25', '08/26'];
+                    days.forEach(day => {
+                        const dayCell = document.createElement('td');
+                        dayCell.className = 'day-column';
+                        dayCell.textContent = customer.days[day] || '';
+                        if (customer.days[day]) {
+                            dayCell.classList.add('has-note');
+                        }
+                        dayCell.addEventListener('click', () => showDayNotes(customer, day));
+                        row.appendChild(dayCell);
+                    });
+                    
+                    // Actions column
+                    const actionsCell = document.createElement('td');
+                    actionsCell.innerHTML = `
+                        <button class="btn-secondary view-history-btn" data-id="${customer.id}">View History</button>
+                        <button class="btn-danger delete-customer-btn admin-only" data-id="${customer.id}" style="display: ${currentUserRole === 'Administrator' ? 'inline-block' : 'none'}">Delete</button>
+                    `;
+                    row.appendChild(actionsCell);
+                    
+                    tableBody.appendChild(row);
+                });
+                
+                // Add event listeners to view history buttons
+                document.querySelectorAll('.view-history-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const customerId = parseInt(this.getAttribute('data-id'));
+                        selectCustomer(customerId);
+                    });
+                });
+                
+                // Add event listeners to delete buttons
+                document.querySelectorAll('.delete-customer-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const customerId = parseInt(this.getAttribute('data-id'));
+                        deleteCustomer(customerId);
+                    });
+                });
+                
+                // Add event listeners to view more links
+                document.querySelectorAll('.view-more-link').forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const fullText = this.getAttribute('data-fulltext');
+                        showFullMessage(fullText);
+                    });
+                });
+            }
+            
+            // Show full message in modal
+            function showFullMessage(message) {
+                modalMessageContent.textContent = message;
+                messageModal.style.display = 'flex';
+            }
+            
+            // Close modal
+            closeModal.addEventListener('click', function() {
+                messageModal.style.display = 'none';
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target === messageModal) {
+                    messageModal.style.display = 'none';
+                }
+            });
+            
+            // Select a customer to view details
+            function selectCustomer(customerId) {
+                selectedCustomer = customers.find(c => c.id === customerId);
+                selectedCustomerSpan.textContent = selectedCustomer.name;
+                
+                renderHistory();
+            }
+            
+            // Render communication history
+            function renderHistory() {
+                historyContainer.innerHTML = '';
+                
+                if (!selectedCustomer || !selectedCustomer.history || selectedCustomer.history.length === 0) {
+                    const noHistory = document.createElement('p');
+                    noHistory.className = 'history-item';
+                    noHistory.textContent = 'No communication history yet.';
+                    historyContainer.appendChild(noHistory);
+                    return;
+                }
+                
+                // Group history by date
+                const groupedHistory = {};
+                selectedCustomer.history.forEach(item => {
+                    const date = item.date.split(' ')[0];
+                    if (!groupedHistory[date]) {
+                        groupedHistory[date] = [];
+                    }
+                    groupedHistory[date].push(item);
+                });
+                
+                // Render each day
+                for (const [date, items] of Object.entries(groupedHistory)) {
+                    const dateHeader = document.createElement('div');
+                    dateHeader.className = 'history-date';
+                    dateHeader.textContent = date;
+                    historyContainer.appendChild(dateHeader);
+                    
+                    // Sort items by time
+                    items.sort((a, b) => new Date(a.date) - new Date(b.date));
+                    
+                    // Render each message
+                    items.forEach(item => {
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = 'history-item';
+                        
+                        const senderSpan = document.createElement('span');
+                        // Check if message starts with Offshore patterns
+                        const offshorePatterns = [/^offshore\s*:/i, /^offshore\s*reply\s*:/i];
+                        let messageType = item.type;
+                        
+                        for (const pattern of offshorePatterns) {
+                            if (pattern.test(item.message)) {
+                                messageType = "fairpy";
+                                break;
+                            }
+                        }
+                        
+                        senderSpan.className = `message-sender ${messageType === 'customer' ? 'customer-sender' : 'fairpy-sender'}`;
+                        senderSpan.textContent = messageType === 'customer' ? 'Customer' : 'Fairpy';
+                        
+                        const timeSpan = document.createElement('span');
+                        timeSpan.className = 'history-time';
+                        timeSpan.textContent = item.date.split(' ')[1];
+                        
+                        const messageContent = document.createElement('div');
+                        messageContent.className = `history-message ${messageType === 'customer' ? 'customer-message' : 'fairpy-message'}`;
+                        messageContent.textContent = item.message;
+                        
+                        // Add delete button for admin users
+                        if (currentUserRole === "Administrator") {
+                            const deleteBtn = document.createElement('button');
+                            deleteBtn.className = 'delete-message-btn';
+                            deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                            deleteBtn.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                deleteMessage(selectedCustomer, item);
+                            });
+                            messageContent.appendChild(deleteBtn);
+                        }
+                        
+                        messageDiv.appendChild(senderSpan);
+                        messageDiv.appendChild(timeSpan);
+                        messageDiv.appendChild(messageContent);
+                        
+                        historyContainer.appendChild(messageDiv);
+                    });
+                }
+            }
+            
+            // Delete a message
+            function deleteMessage(customer, message) {
+                if (currentUserRole !== "Administrator") {
+                    alert('Only administrators can delete messages.');
+                    return;
+                }
+                
+                if (confirm('Are you sure you want to delete this message?')) {
+                    const messageIndex = customer.history.findIndex(m => 
+                        m.date === message.date && m.message === message.message
+                    );
+                    
+                    if (messageIndex !== -1) {
+                        customer.history.splice(messageIndex, 1);
+                        saveDataToLocal();
+                        renderHistory();
+                    }
+                }
+            }
+            
+            // Save a new message
+            saveMessageBtn.addEventListener('click', function() {
+                if (!selectedCustomer) {
+                    alert('Please select a customer first');
+                    return;
+                }
+                
+                const messageText = newMessageTextarea.value.trim();
+                if (!messageText) {
+                    alert('Please enter a message');
+                    return;
+                }
+                
+                // Detect if message starts with Offshore prefixes
+                const offshorePatterns = [/^offshore\s*:/i, /^offshore\s*reply\s*:/i];
+                let detectedType = currentMessageType;
+                
+                for (const pattern of offshorePatterns) {
+                    if (pattern.test(messageText)) {
+                        detectedType = "fairpy";
+                        break;
+                    }
+                }
+                
+                // Create new message object
+                const now = new Date();
+                const dateString = now.toISOString().split('T')[0];
+                const timeString = now.toTimeString().split(' ')[0].substring(0, 5);
+                const fullDateTime = `${dateString} ${timeString}`;
+                
+                const newMessage = {
+                    date: fullDateTime,
+                    message: messageText,
+                    type: detectedType,
+                    user: currentUser
+                };
+                
+                // Add to customer's history
+                if (!selectedCustomer.history) {
+                    selectedCustomer.history = [];
+                }
+                selectedCustomer.history.push(newMessage);
+                
+                // Update latest communication
+                selectedCustomer.latestCommunication = messageText;
+                
+                // Update today's note
+                const todayKey = '08/25'; // This would normally be dynamic based on current date
+                if (!selectedCustomer.days) {
+                    selectedCustomer.days = {};
+                }
+                
+                if (selectedCustomer.days[todayKey]) {
+                    selectedCustomer.days[todayKey] += ' | ' + messageText.substring(0, 30) + '...';
+                } else {
+                    selectedCustomer.days[todayKey] = messageText.substring(0, 30) + '...';
+                }
+                
+                // Save and update UI
+                saveDataToLocal();
+                renderHistory();
+                renderCustomers();
+                
+                // Clear message input
+                newMessageTextarea.value = '';
+            });
+            
+            // Change customer status
+            function changeStatus(customer) {
+                const statusOrder = {
+                    'open': 'ongoing',
+                    'ongoing': 'followup',
+                    'followup': 'closed',
+                    'closed': 'open'
+                };
+                
+                customer.status = statusOrder[customer.status];
+                saveDataToLocal();
+                renderCustomers();
+            }
+            
+            // Show day notes
+            function showDayNotes(customer, day) {
+                alert(`Notes for ${day}:\n\n${customer.days[day] || 'No notes for this day'}`);
+            }
+            
+            // Add new customer
+            addCustomerBtn.addEventListener('click', function() {
+                const name = prompt('Enter customer name:');
+                if (!name) return;
+                
+                const newCustomer = {
+                    id: Date.now(),
+                    name: name,
+                    status: 'open',
+                    latestCommunication: 'No communication yet',
+                    history: [],
+                    days: {
+                        "08/23": "",
+                        "08/24": "",
+                        "08/25": "",
+                        "08/26": ""
+                    }
+                };
+                
+                customers.push(newCustomer);
+                saveDataToLocal();
+                renderCustomers();
+                selectCustomer(newCustomer.id);
+            });
+            
+            // Delete customer
+            function deleteCustomer(customerId) {
+                if (currentUserRole !== "Administrator") {
+                    alert('Only administrators can delete customers.');
+                    return;
+                }
+                
+                if (confirm('Are you sure you want to delete this customer?')) {
+                    customers = customers.filter(c => c.id !== customerId);
+                    saveDataToLocal();
+                    renderCustomers();
+                    
+                    if (selectedCustomer && selectedCustomer.id === customerId) {
+                        selectedCustomer = null;
+                        selectedCustomerSpan.textContent = 'Select a customer to view details';
+                        historyContainer.innerHTML = '<p class="history-item">Select a customer to view their communication history</p>';
+                    }
+                }
+            }
+            
+            // Export to CSV
+            exportBtn.addEventListener('click', function() {
+                let csvContent = "data:text/csv;charset=utf-8,";
+                csvContent += "Customer Name,Status,Latest Communication,08/23,08/24,08/25,08/26\n";
+                
+                customers.forEach(customer => {
+                    const row = [
+                        `"${customer.name}"`,
+                        customer.status,
+                        `"${customer.latestCommunication}"`,
+                        `"${customer.days['08/23'] || ''}"`,
+                        `"${customer.days['08/24'] || ''}"`,
+                        `"${customer.days['08/25'] || ''}"`,
+                        `"${customer.days['08/26'] || ''}"`
+                    ];
+                    csvContent += row.join(',') + '\n';
+                });
+                
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", "customer_communications.csv");
+                document.body.appendChild(link);
+                
+                link.click();
+                document.body.removeChild(link);
+            });
+            
+            // Import from Excel
+            importBtn.addEventListener('click', function() {
+                importFile.click();
+            });
+            
+            importFile.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // Get first worksheet
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    
+                    // Process the Excel data
+                    processExcelData(jsonData);
+                    
+                    // Reset file input
+                    importFile.value = '';
+                };
+                reader.readAsArrayBuffer(file);
+            });
+            
+            function processExcelData(data) {
+                // Skip header row and process each row
+                for (let i = 1; i < data.length; i++) {
+                    const row = data[i];
+                    if (!row || row.length === 0) continue;
+                    
+                    const name = row[0] || '';
+                    if (!name) continue;
+                    
+                    // Check if customer already exists
+                    let customer = customers.find(c => c.name.toLowerCase() === name.toLowerCase());
+                    
+                    if (!customer) {
+                        // Create new customer
+                        customer = {
+                            id: Date.now() + i,
+                            name: name,
+                            status: 'open',
+                            latestCommunication: '',
+                            history: [],
+                            days: {
+                                "08/23": "",
+                                "08/24": "",
+                                "08/25": "",
+                                "08/26": ""
+                            }
+                        };
+                        customers.push(customer);
+                    }
+                    
+                    // Update status if available
+                    if (row[1]) {
+                        customer.status = row[1].toLowerCase();
+                    }
+                    
+                    // Update day notes
+                    if (row[2]) customer.days['08/23'] = row[2];
+                    if (row[3]) customer.days['08/24'] = row[3];
+                    if (row[4]) customer.days['08/25'] = row[4];
+                    
+                    // Set latest communication to the most recent note
+                    const notes = [row[4], row[3], row[2]].filter(note => note);
+                    if (notes.length > 0) {
+                        customer.latestCommunication = notes[0];
+                    }
+                    
+                    // Add history items for notes
+                    const now = new Date();
+                    if (row[2]) {
+                        customer.history.push({
+                            date: `2023-08-23 ${now.getHours()}:${now.getMinutes()}`,
+                            message: row[2],
+                            type: "customer",
+                            user: "Imported"
+                        });
+                    }
+                    if (row[3]) {
+                        customer.history.push({
+                            date: `2023-08-24 ${now.getHours()}:${now.getMinutes()}`,
+                            message: row[3],
+                            type: "customer",
+                            user: "Imported"
+                        });
+                    }
+                    if (row[4]) {
+                        customer.history.push({
+                            date: `2023-08-25 ${now.getHours()}:${now.getMinutes()}`,
+                            message: row[4],
+                            type: "customer",
+                            user: "Imported"
+                        });
+                    }
+                }
+                
+                saveDataToLocal();
+                renderCustomers();
+                alert(`Successfully imported ${customers.length} customers from Excel file!`);
+            }
+            
+            // Search functionality
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const filteredCustomers = customers.filter(customer => 
+                    customer.name.toLowerCase().includes(searchTerm) ||
+                    customer.latestCommunication.toLowerCase().includes(searchTerm) ||
+                    customer.status.toLowerCase().includes(searchTerm)
+                );
+                
+                renderFilteredCustomers(filteredCustomers);
+            });
+            
+            function renderFilteredCustomers(filteredCustomers) {
+                tableBody.innerHTML = '';
+                
+                if (filteredCustomers.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td colspan="8" style="text-align: center; padding: 30px;">No matching customers found.</td>`;
+                    tableBody.appendChild(row);
+                    return;
+                }
+                
+                filteredCustomers.forEach(customer => {
+                    const row = document.createElement('tr');
+                    
+                    // Name column
+                    const nameCell = document.createElement('td');
+                    nameCell.textContent = customer.name;
+                    row.appendChild(nameCell);
+                    
+                    // Status column
+                    const statusCell = document.createElement('td');
+                    const statusSpan = document.createElement('span');
+                    statusSpan.className = `status status-${customer.status}`;
+                    statusSpan.textContent = customer.status.charAt(0).toUpperCase() + customer.status.slice(1);
+                    statusSpan.addEventListener('click', () => changeStatus(customer));
+                    statusCell.appendChild(statusSpan);
+                    row.appendChild(statusCell);
+                    
+                    // Latest communication column
+                    const commCell = document.createElement('td');
+                    const maxLength = 50; // Show only first 50 characters
+
+                    if (customer.latestCommunication.length > maxLength) {
+                        const shortText = customer.latestCommunication.substring(0, maxLength) + '...';
+                        commCell.innerHTML = `
+                            <span class="short-message">${shortText}</span>
+                            <a href="#" class="view-more-link" data-fulltext="${customer.latestCommunication}">View More</a>
+                        `;
+                    } else {
+                        commCell.textContent = customer.latestCommunication;
+                    }
+                    row.appendChild(commCell);
+                    
+                    // Day columns
+                    const days = ['08/23', '08/24', '08/25', '08/26'];
+                    days.forEach(day => {
+                        const dayCell = document.createElement('td');
+                        dayCell.className = 'day-column';
+                        dayCell.textContent = customer.days[day] || '';
+                        if (customer.days[day]) {
+                            dayCell.classList.add('has-note');
+                        }
+                        dayCell.addEventListener('click', () => showDayNotes(customer, day));
+                        row.appendChild(dayCell);
+                    });
+                    
+                    // Actions column
+                    const actionsCell = document.createElement('td');
+                    actionsCell.innerHTML = `
+                        <button class="btn-secondary view-history-btn" data-id="${customer.id}">View History</button>
+                        <button class="btn-danger delete-customer-btn admin-only" data-id="${customer.id}" style="display: ${currentUserRole === 'Administrator' ? 'inline-block' : 'none'}">Delete</button>
+                    `;
+                    row.appendChild(actionsCell);
+                    
+                    tableBody.appendChild(row);
+                });
+                
+                // Add event listeners to view history buttons
+                document.querySelectorAll('.view-history-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const customerId = parseInt(this.getAttribute('data-id'));
+                        selectCustomer(customerId);
+                    });
+                });
+                
+                // Add event listeners to delete buttons
+                document.querySelectorAll('.delete-customer-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const customerId = parseInt(this.getAttribute('data-id'));
+                        deleteCustomer(customerId);
+                    });
+                });
+                
+                // Add event listeners to view more links
+                document.querySelectorAll('.view-more-link').forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const fullText = this.getAttribute('data-fulltext');
+                        showFullMessage(fullText);
+                    });
+                });
+            }
+            
+            // Check if we have cloud configuration in localStorage
+            const savedApiKey = localStorage.getItem('jsonbinApiKey');
+            const savedBinId = localStorage.getItem('jsonbinBinId');
+            
+            if (savedApiKey && savedBinId) {
+                apiKey = savedApiKey;
+                binId = savedBinId;
+                apiKeyInput.value = apiKey;
+                binIdInput.value = binId;
+                connectionStatus.innerHTML = `<p><span class="status-indicator status-connected"></span> Cloud storage configured (ready to connect)</p>`;
+                isCloudConfigured = true;
+            }
+        });
+    </script>
+</body>
+</html>
